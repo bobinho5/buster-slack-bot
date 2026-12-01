@@ -194,13 +194,14 @@ def ask_claude(user_message, conversation_history, relevant_context):
 
         response = client.messages.create(
             model="claude-sonnet-5-5",
-            max_tokens=1024,
+            max_tokens=4096,
             system=SYSTEM_PROMPT,
             messages=messages
         )
 
         print("DEBUG: Claude response received")
-        return response.content[0].text
+        text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text")
+        return text or "Sorry, I couldn't generate a response. Please try again."
 
     except Exception as e:
         print(f"Error calling Claude: {e}")
